@@ -46,7 +46,7 @@ public:
 		this->denominator = 1;
 		cout << "DefaultConstructor:\t" << this << endl;
 	}
-	Fraction(int integer)	//explicit - явный
+	explicit Fraction(int integer)	//explicit - явный
 	{
 		this->integer = integer;
 		this->numerator = 0;
@@ -141,6 +141,17 @@ public:
 		Fraction old = *this;
 		integer--;
 		return old;
+	}
+
+	//				Type-cast operators:
+	explicit operator int()const
+	{
+		//to_improper();	//evalueate as a constant
+		return integer + numerator / denominator;
+	}
+	operator double()const
+	{
+		return integer + (double)numerator / denominator;
 	}
 
 	//Methods:
@@ -281,10 +292,67 @@ bool operator<=(const Fraction& left, const Fraction& right)
 	//return left < right || left == right;
 }
 
+std::ostream& operator<<(std::ostream& os, const Fraction& obj)
+{
+	//Stream extraction operator
+	if (obj.get_integer())os << obj.get_integer();
+	if (obj.get_numerator())
+	{
+		if (obj.get_integer())os << "(";
+		os << obj.get_numerator() << "/" << obj.get_denominator();
+		if (obj.get_integer())os << ")";
+	}
+	else if (obj.get_integer() == 0)os << 0;
+	return os;
+}
+
+std::istream& operator>>(std::istream& is, Fraction& obj)
+{
+	/*
+	Варианты ввода дроби
+	-----------------------
+	5;
+	1/2;
+	2(3/4);
+	2 3/4;
+	2,3/4;
+	-----------------------
+	*/
+	const int SIZE = 256;	//размер буфера ввода.
+	char buffer[SIZE] = {};	//буфер ввода.
+	//is >> buffer;
+	is.getline(buffer, SIZE);
+	const char delimiters[] = "(/, )";
+	int n = 0;	//количество введенных чисел
+	int numbers[3] = {};	//числа, введенные с клавиатуры
+	//https://legacy.cplusplus.com/reference/cstring/strtok/
+	for (
+		char* pch = strtok(buffer, delimiters);
+		pch && n < 3;
+		pch = strtok(NULL, delimiters)
+		)
+		numbers[n++] = atoi(pch);	//atoi() - ASCII-string to Integer
+	//https://legacy.cplusplus.com/reference/cstdlib/atoi/
+	//for (int i = 0; i < n; i++)cout << numbers[i] << "\t"; cout << endl;
+	switch (n)
+	{
+	case 0: obj = Fraction(); break;
+	case 1: obj = Fraction(numbers[0]); break;
+	case 2: obj = Fraction(numbers[0], numbers[1]); break;
+	case 3: obj = Fraction(numbers[0], numbers[1], numbers[2]); break;
+	}
+	return  is;
+}
+
 //#define COMPARISON_OPERATORS
+#define STREAMS_CHECK
 //#define CONSTRUCTOR_CHECK
 //#define ARITHMETICAL_OPERATORS_CHECK
 //#define INCREMENTO_DECREMENTO_CHECK
+//#define TYPE_CONVERSIONS_BASICS
+//#define CONVERSIONS_FROM_OTHER_TO_CLASS
+//#define CONVERSIONS_FROM_CLASS_TO_OTHER
+//#define HAVE_A_NICE_DAY
 void main()
 {
 	setlocale(LC_ALL, "");
@@ -348,4 +416,66 @@ void main()
 	cout << (2 == 3) << endl;
 	cout << (Fraction(1, 3) <= Fraction(5, 11)) << endl;
 #endif // COMPARISON_OPERATORS
+
+#ifdef STREAMS_CHECK
+	Fraction A(2, 3, 4);
+	cout << "Введите простую дробь: ";
+	cin >> A;
+	cout << A << endl;
+#endif // STREAMS_CHECK
+
+#ifdef TYPE_CONVERSIONS_BASICS
+	int a = 2;		//No conversion
+	double b = 3;	//Conversion from less to more
+	int c = b;		//Conversion from more to less without data loss
+	int d = 5.5;	//Conversion from more to less with data loss  
+#endif // TYPE_CONVERSIONS_BASICS
+
+#ifdef CONVERSIONS_FROM_OTHER_TO_CLASS
+	/*
+-----------------------------------------
+1. From other to Class - из других типов в наш.
+	1.1. Single-Argument Constructor;
+	1.2. CopyAssignment;
+2. From Class to other - из нашего типа в другие типы.
+-----------------------------------------
+*/
+
+	Fraction A = (Fraction)5;		//Single-Argument constructor (From less to more)
+	cout << A << endl;
+
+	Fraction B;
+	B = Fraction(8);	//1ArgConstructor->CopyAssignment	(From less to more)
+	//Single-Argument Constructor создает из '8' временный безымянный объект,
+	//а оператор присваивания просто записывает его в существующий объект 'B';  
+#endif // CONVERSIONS_FROM_OTHER_TO_CLASS
+
+#ifdef CONVERSIONS_FROM_CLASS_TO_OTHER
+/*
+---------------------------------------------
+	operator type()
+	{
+
+	}
+---------------------------------------------
+*/
+
+	Fraction A(2, 3, 4);
+	A.to_improper().print();
+	int a = (int)A;
+	cout << a << endl;
+
+	double b = A;		//
+	cout << b << endl;
+
+#endif // CONVERSIONS_FROM_CLASS_TO_OTHER
+
+#ifdef HAVE_A_NICE_DAY
+	Fraction A = 3.333; 3.14159265359;		//Conversion from 'double' to 'Fraction'
+	cout << A << endl;
+#endif // HAVE_A_NICE_DAY
+
+
+	int x;
+	cin >> x;
 }
