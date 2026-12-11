@@ -42,6 +42,31 @@ public:
 		cout << "Constructor:\t\t" << this << endl;
 	}
 
+	//         Operators
+	String& operator=(const String& other)
+	{
+		//this->str = other.str;   //Shallow copy - Поверхностное копирование
+		//---------------------------------------------------------------//
+		//0) Проверяем, не является ли принимаемый объект нашим объектом
+		if (this == &other)return *this;
+		//1) Удаляем старую динамическую память
+		delete[] this->str;
+		//Deep copy - Побитовое копирование:
+		this->size = other.size;
+		//2) Выделяем новую динамическую память
+		this->str = new char[size] {};
+		for (int i = 0; i < size; i++)this->str[i] = other.str[i];
+		cout << "CopyAssignment:\t\t" << this << endl;
+		return *this;
+	}
+	char operator[](int i)const
+	{
+		return str[i];
+	}
+	char& operator[](int i)
+	{
+		return str[i];
+	}
 	// Methods:
 	void print()const
 	{
@@ -86,11 +111,13 @@ String operator+(const String& left, const String& right)
 {
 	String result (left.get_sise() + right.get_sise() - 1);
 	for (int i = 0; i < left.get_sise(); i++)
-		result.get_str()[i] = left.get_str()[i];
+		result[i] = left[i];
+		//result.get_str()[i] = left.get_str()[i];
 	for (int i = 0; i < right.get_sise(); i++)
-		result.get_str()[i + left.get_sise() - 1] = right.get_str()[i];
+		result[i + left.get_sise() - 1] = right[i];
+		//result.get_str()[i + left.get_sise() - 1] = right.get_str()[i];
 	return result;
-};
+}
 
 //#define CONSTRUCTOR_CHECK
 void main()
@@ -116,13 +143,17 @@ void main()
 	String str5 = str3 + str4;
 	cout << str5 << endl;
 
+
+	String str6 = "Hello";
+	cout << str6 << endl;
+
+	String str7 = str6;
+	cout << str7 << endl;
 #endif // CONSTRUCTOR_CHECK
+	String str8 = "Hello";
+	cout << str8 << endl;
 
-	String str1 = "Hello";
-	cout << str1 << endl;
-
-	String str2 = str1;
-	cout << str2 << endl;
-	int x;
-	cin >> x;
+	String str9;
+	str9 = str8;
+	cout << str9 << endl;
 }
